@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小7今天次什么！🎲</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --pink-light: #FFE4E9;
+            --pink-main: #FFB3C1;
+            --pink-deep: #FF8FA3;
+            --pink-dark: #FF6B9D;
+            --bg-cream: #FFF5F7;
+            --text-dark: #5D4E60;
+            --white: #FFFFFF;
+            --shadow-pink: rgba(255, 107, 157, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #FFE4E9 0%, #FFC9D6 50%, #FFB3C1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background-image: 
+                radial-gradient(circle, rgba(255, 255, 255, 0.3) 2px, transparent 2px),
+                radial-gradient(circle, rgba(255, 182, 193, 0.2) 1px, transparent 1px);
+            background-size: 60px 60px, 40px 40px;
+            background-position: 0 0, 30px 30px;
+            pointer-events: none;
+            z-index: 0;
+            animation: float 30s infinite linear;
+        }
+
+        @keyframes float {
+            from { transform: translate(0, 0) rotate(0deg); }
+            to { transform: translate(50px, 50px) rotate(360deg); }
+        }
+
+        .emoji-bg {
+            position: fixed;
+            font-size: 40px;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatEmoji 15s infinite ease-in-out;
+        }
+
+        @keyframes floatEmoji {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            animation: bounceIn 1s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        h1 {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 3.5em;
+            font-weight: 700;
+            color: var(--white);
+            text-shadow: 
+                3px 3px 0px var(--pink-dark),
+                6px 6px 20px rgba(255, 107, 157, 0.5);
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .main-card {
+            background: var(--white);
+            border-radius: 35px;
+            padding: 40px;
+            box-shadow: 
+                0 20px 60px rgba(255, 107, 157, 0.25),
+                inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            border: 4px solid var(--pink-light);
+            animation: slideUp 0.8s ease-out 0.3s both;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .meal-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            justify-content: center;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 18px;
+            border: none;
+            background: var(--pink-light);
+            border-radius: 20px;
+            font-size: 1.2em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            color: var(--text-dark);
+            font-family: 'Fredoka', sans-serif;
+            border: 3px solid transparent;
+        }
+
+        .tab:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 25px var(--shadow-pink);
+            border-color: var(--pink-main);
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, var(--pink-main), var(--pink-dark));
+            color: var(--white);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 
+                0 10px 30px var(--shadow-pink),
+                inset 0 -2px 10px rgba(0, 0, 0, 0.1);
+            border-color: var(--pink-dark);
+        }
+
+        .restaurant-section {
+            display: none;
+            animation: fadeSlide 0.5s ease-out;
+        }
+
+        .restaurant-section.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { 
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to { 
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .add-restaurant {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .add-restaurant select,
+        .add-restaurant input {
+            padding: 18px 20px;
+            border: 3px solid var(--pink-light);
+            border-radius: 20px;
+            font-size: 1.05em;
+            transition: all 0.3s;
+            background: var(--bg-cream);
+            color: var(--text-dark);
+            font-family: 'Noto Sans SC', sans-serif;
+            font-weight: 600;
+        }
+
+        .add-restaurant select {
+            min-width: 180px;
+            cursor: pointer;
+        }
+
+        .add-restaurant input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .add-restaurant select:focus,
+        .add-restaurant input:focus {
+            outline: none;
+            border-color: var(--pink-main);
+            background: var(--white);
+            box-shadow: 0 5px 20px var(--shadow-pink);
+            transform: translateY(-2px);
+        }
+
+        .add-restaurant input::placeholder {
+            color: #C5A3AD;
+        }
+
+        .btn {
+            padding: 18px 35px;
+            border: none;
+            border-radius: 20px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .btn-add {
+            background: linear-gradient(135deg, var(--pink-main), var(--pink-dark));
+            color: var(--white);
+            box-shadow: 0 6px 20px var(--shadow-pink);
+        }
+
+        .btn-add:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px var(--shadow-pink);
+        }
+
+        .btn-add:active {
+            transform: translateY(-1px) scale(1.02);
+        }
+
+        .restaurant-list {
+            margin-bottom: 30px;
+            min-height: 120px;
+            max-height: 450px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .restaurant-list::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .restaurant-list::-webkit-scrollbar-track {
+            background: var(--pink-light);
+            border-radius: 10px;
+        }
+
+        .restaurant-list::-webkit-scrollbar-thumb {
+            background: var(--pink-main);
+            border-radius: 10px;
+        }
+
+        .restaurant-list::-webkit-scrollbar-thumb:hover {
+            background: var(--pink-dark);
+        }
+
+        .category-group {
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, var(--pink-main), var(--pink-deep));
+            color: var(--white);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            font-weight: 700;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            user-select: none;
+        }
+
+        .category-header:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px var(--shadow-pink);
+        }
+
+        .category-icon {
+            margin-right: 10px;
+            transition: transform 0.3s;
+        }
+
+        .category-group.collapsed .category-icon {
+            transform: rotate(-90deg);
+        }
+
+        .category-items {
+            padding-left: 15px;
+        }
+
+        .category-group.collapsed .category-items {
+            display: none;
+        }
+
+        .restaurant-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 18px;
+            background: linear-gradient(135deg, var(--bg-cream), var(--pink-light));
+            margin-bottom: 10px;
+            border-radius: 18px;
+            transition: all 0.3s ease;
+            animation: slideInRight 0.5s ease-out;
+            border: 2px solid transparent;
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .restaurant-item:hover {
+            background: var(--white);
+            box-shadow: 0 8px 25px rgba(255, 179, 193, 0.4);
+            transform: translateX(8px) scale(1.02);
+            border-color: var(--pink-main);
+        }
+
+        .restaurant-item input[type="checkbox"] {
+            width: 26px;
+            height: 26px;
+            margin-right: 15px;
+            cursor: pointer;
+            accent-color: var(--pink-dark);
+            border-radius: 8px;
+        }
+
+        .restaurant-name {
+            flex: 1;
+            font-size: 1.1em;
+            color: var(--text-dark);
+            font-weight: 600;
+        }
+
+        .btn-delete {
+            background: linear-gradient(135deg, #FF9AA2, #FF6B9D);
+            color: var(--white);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 700;
+            font-family: 'Fredoka', sans-serif;
+            font-size: 0.95em;
+        }
+
+        .btn-delete:hover {
+            transform: scale(1.1) rotate(-2deg);
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.4);
+        }
+
+        .action-area {
+            text-align: center;
+            padding: 35px;
+            background: linear-gradient(135deg, rgba(255, 228, 233, 0.6), rgba(255, 201, 214, 0.6));
+            border-radius: 25px;
+            border: 3px dashed var(--pink-main);
+        }
+
+        .btn-roll {
+            background: linear-gradient(135deg, var(--pink-main), var(--pink-dark));
+            color: var(--white);
+            font-size: 1.8em;
+            padding: 25px 60px;
+            border-radius: 50px;
+            box-shadow: 
+                0 15px 35px var(--shadow-pink),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 700;
+        }
+
+        .btn-roll:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.08);
+            box-shadow: 
+                0 20px 50px var(--shadow-pink),
+                inset 0 -3px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-roll:active:not(:disabled) {
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .btn-roll:disabled {
+            background: #D3D3D3;
+            cursor: not-allowed;
+            box-shadow: none;
+            opacity: 0.6;
+        }
+
+        .result {
+            margin-top: 35px;
+            padding: 35px;
+            background: linear-gradient(135deg, var(--white), var(--pink-light));
+            border-radius: 25px;
+            border: 4px solid var(--pink-main);
+            display: none;
+            animation: popIn 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes popIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) rotate(-10deg);
+            }
+            50% {
+                transform: scale(1.1) rotate(5deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result-label {
+            font-size: 1.3em;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .result-name {
+            font-size: 2.8em;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--pink-dark), #FF4578);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-family: 'Fredoka', sans-serif;
+            line-height: 1.3;
+        }
+
+        .result-category {
+            font-size: 1.2em;
+            color: var(--pink-deep);
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .emoji {
+            font-size: 4em;
+            margin-bottom: 20px;
+            animation: rotate 2s infinite ease-in-out;
+        }
+
+        @keyframes rotate {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: var(--white);
+            font-weight: 600;
+            text-shadow: 2px 2px 4px rgba(255, 107, 157, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.5em;
+            }
+
+            .main-card {
+                padding: 25px;
+                border-radius: 25px;
+            }
+
+            .tab {
+                font-size: 1em;
+                padding: 15px 10px;
+            }
+
+            .add-restaurant {
+                flex-direction: column;
+            }
+
+            .add-restaurant select,
+            .add-restaurant input {
+                width: 100%;
+            }
+
+            .btn-roll {
+                font-size: 1.4em;
+                padding: 20px 40px;
+            }
+
+            .result-name {
+                font-size: 2em;
+            }
+        }
+
+        .heart-deco {
+            position: fixed;
+            color: var(--pink-main);
+            opacity: 0.2;
+            pointer-events: none;
+            animation: heartFloat 8s infinite ease-in-out;
+        }
+
+        @keyframes heartFloat {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-20px) scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="emoji-bg" style="top: 10%; left: 5%;">🍜</div>
+    <div class="emoji-bg" style="top: 15%; right: 8%; animation-delay: 2s;">🍕</div>
+    <div class="emoji-bg" style="top: 40%; left: 3%; animation-delay: 4s;">🍔</div>
+    <div class="emoji-bg" style="top: 60%; right: 5%; animation-delay: 6s;">🍱</div>
+    <div class="emoji-bg" style="top: 80%; left: 10%; animation-delay: 8s;">🍰</div>
+    <div class="emoji-bg" style="top: 70%; right: 15%; animation-delay: 10s;">🧋</div>
+
+    <div class="heart-deco" style="top: 20%; right: 20%; font-size: 30px;">💕</div>
+    <div class="heart-deco" style="top: 50%; left: 15%; font-size: 25px; animation-delay: 3s;">💖</div>
+    <div class="heart-deco" style="bottom: 15%; right: 30%; font-size: 35px; animation-delay: 5s;">💗</div>
+
+    <div class="container">
+        <header>
+            <h1>小7今天次什么！🎲</h1>
+        </header>
+
+        <div class="main-card">
+            <div class="meal-tabs">
+                <button class="tab active" onclick="switchMeal('breakfast')">🌅 早饭！</button>
+                <button class="tab" onclick="switchMeal('lunch')">🌞 午晚饭！</button>
+                <button class="tab" onclick="switchMeal('dinner')">🧐 还木有次过的饭饭</button>
+            </div>
+
+            <!-- 早餐 -->
+            <div id="breakfast" class="restaurant-section active">
+                <div class="add-restaurant">
+                    <select id="breakfast-category">
+                        <option value="">选择类别</option>
+                    </select>
+                    <input type="text" id="breakfast-input" placeholder="输入餐厅名称...">
+                    <button class="btn btn-add" onclick="addRestaurant('breakfast')">➕ 添加</button>
+                </div>
+                <div id="breakfast-list" class="restaurant-list"></div>
+            </div>
+
+            <!-- 午餐 -->
+            <div id="lunch" class="restaurant-section">
+                <div class="add-restaurant">
+                    <select id="lunch-category">
+                        <option value="">选择类别</option>
+                    </select>
+                    <input type="text" id="lunch-input" placeholder="输入餐厅名称...">
+                    <button class="btn btn-add" onclick="addRestaurant('lunch')">➕ 添加</button>
+                </div>
+                <div id="lunch-list" class="restaurant-list"></div>
+            </div>
+
+            <!-- 晚餐 -->
+            <div id="dinner" class="restaurant-section">
+                <div class="add-restaurant">
+                    <select id="dinner-category">
+                        <option value="">选择类别</option>
+                    </select>
+                    <input type="text" id="dinner-input" placeholder="输入餐厅名称...">
+                    <button class="btn btn-add" onclick="addRestaurant('dinner')">➕ 添加</button>
+                </div>
+                <div id="dinner-list" class="restaurant-list"></div>
+            </div>
+
+            <div class="action-area">
+                <button class="btn btn-roll" onclick="rollDice()">🎲 摇骰子决定！</button>
+                <div id="result" class="result">
+                    <div class="emoji">🎉</div>
+                    <div class="result-label">今天就去吃</div>
+                    <div class="result-name" id="result-name"></div>
+                    <div class="result-category" id="result-category"></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>💡 勾选想吃的餐厅，让骰子帮你做决定吧！</p>
+        </footer>
+    </div>
+
+    <script>
+        let currentMeal = 'breakfast';
+        
+        // 默认分类
+        const categories = {
+            breakfast: ['快餐！', 'HKU食堂', '咖啡or小奶茶',],
+            lunch: ['快餐!', 'HKU食堂', '寿司', '泰国菜', '川湘菜', '快乐老家'],
+            dinner: ['简餐', '川湘菜']
+        };
+        
+        // 默认餐厅数据（带分类）
+        const defaultRestaurants = {
+            breakfast: [
+                { category: '快餐！', name: '麦麦（想次薯饼惹）', selected: true },
+                { category: 'HKU食堂', name: 'su食堂（想次滑蛋惹）', selected: true },
+                { category: 'HKU食堂', name: '西餐食堂（有酷儿的小饮料）', selected: true },
+                { category: 'HKU食堂', name: 'Alfra', selected: true },
+                { category: '咖啡or小奶茶', name: '星爸爸', selected: true },
+                { category: '咖啡or小奶茶', name: '功夫茶', selected: true }
+            ],
+            lunch: [
+                { category: '快餐！', name: '麦麦（想次鸡块和小鸡翅惹）', selected: true },
+                { category: '快餐！', name: '萨莉亚', selected: true },
+                { category: '快餐！', name: 'Jollibee🐝', selected: true },
+                { category: 'HKU食堂', name: 'su食堂（想次烧味双拼+汤汤', selected: true },
+                { category: 'HKU食堂', name: '韩国料理食堂', selected: true },
+                { category: '寿司', name: '寿司郎', selected: true },
+                { category: '寿司', name: '元气寿司', selected: true },
+                { category: '泰国菜', name: '泰夸张（港大b1那家！）', selected: true },
+                { category: '泰国菜', name: '泰好味（坚尼地城那家！）', selected: true },
+                { category: '川湘菜', name: '十二味（午市套餐的香锅和炒鸡嘿嘿）', selected: true },
+                { category: '川湘菜', name: '湘聚小厨', selected: true },
+                { category: '快乐老家', name: '阿元来了！', selected: true },
+                { category: '快乐老家', name: '维记（想次福建炒饭了）', selected: true },
+                { category: '快乐老家', name: '铭记牛肉', selected: true },
+            ],
+            dinner: [
+                { category: '简餐', name: '24食坊（港大b1，炒饭牛肉饭）', selected: true },
+                { category: '简餐', name: '幸会（坚尼地城牛肉饭）', selected: true },
+                { category: '川湘菜', name: '回家湘（pkk家旁边）', selected: true },
+                { category: '简餐', name: '螺狮粉（okk家旁边）', selected: true },
+                { category: '简餐', name: '吉野家（牛丼饭）', selected: true },
+                { category: '川湘菜', name: '伤心酸辣粉（铜锣湾！）', selected: true },
+                { category: '简餐', name: 'dare（鳗鱼饭，牛舌饭）', selected: true }
+            ]
+        };
+
+        let restaurants = {
+            breakfast: [],
+            lunch: [],
+            dinner: []
+        };
+
+        function initData() {
+            const saved = localStorage.getItem('restaurants');
+            if (saved) {
+                restaurants = JSON.parse(saved);
+            } else {
+                restaurants = JSON.parse(JSON.stringify(defaultRestaurants));
+                saveData();
+            }
+        }
+
+        // 保存数据
+        function saveData() {
+            localStorage.setItem('restaurants', JSON.stringify(restaurants));
+        }
+
+        function initCategories() {
+            ['breakfast', 'lunch', 'dinner'].forEach(meal => {
+                const select = document.getElementById(`${meal}-category`);
+                select.innerHTML = '<option value="">选择类别</option>';
+                categories[meal].forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat;
+                    option.textContent = cat;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // 切换餐次
+        function switchMeal(meal) {
+            currentMeal = meal;
+            
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.restaurant-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(meal).classList.add('active');
+            
+            document.getElementById('result').classList.remove('show');
+        }
+
+        // 添加餐厅
+        function addRestaurant(meal) {
+            const categorySelect = document.getElementById(`${meal}-category`);
+            const input = document.getElementById(`${meal}-input`);
+            const category = categorySelect.value;
+            const name = input.value.trim();
+            
+            if (category === '') {
+                alert('请选择类别哦～ 💕');
+                return;
+            }
+            
+            if (name === '') {
+                alert('请输入餐厅名称哦～ 💕');
+                return;
+            }
+            
+            if (restaurants[meal].some(r => r.category === category && r.name === name)) {
+                alert('这个餐厅已经在列表里啦！✨');
+                return;
+            }
+            
+            restaurants[meal].push({ category, name, selected: true });
+            input.value = '';
+            categorySelect.value = '';
+            saveData();
+            renderList(meal);
+        }
+
+        // 渲染餐厅列表（按分类分组）
+        function renderList(meal) {
+            const list = document.getElementById(`${meal}-list`);
+            list.innerHTML = '';
+            
+            // 按分类分组
+            const grouped = {};
+            restaurants[meal].forEach((restaurant, index) => {
+                if (!grouped[restaurant.category]) {
+                    grouped[restaurant.category] = [];
+                }
+                grouped[restaurant.category].push({ ...restaurant, index });
+            });
+            
+            // 渲染每个分类
+            Object.keys(grouped).forEach(category => {
+                const categoryGroup = document.createElement('div');
+                categoryGroup.className = 'category-group';
+                
+                const header = document.createElement('div');
+                header.className = 'category-header';
+                header.innerHTML = `
+                    <span class="category-icon">▼</span>
+                    <span>${category}</span>
+                `;
+                header.onclick = function() {
+                    categoryGroup.classList.toggle('collapsed');
+                };
+                
+                const itemsContainer = document.createElement('div');
+                itemsContainer.className = 'category-items';
+                
+                grouped[category].forEach(({ name, selected, index }) => {
+                    const item = document.createElement('div');
+                    item.className = 'restaurant-item';
+                    item.innerHTML = `
+                        <input type="checkbox" ${selected ? 'checked' : ''} 
+                               onchange="toggleRestaurant('${meal}', ${index})">
+                        <span class="restaurant-name">${name}</span>
+                        <button class="btn-delete" onclick="deleteRestaurant('${meal}', ${index})">🗑️</button>
+                    `;
+                    itemsContainer.appendChild(item);
+                });
+                
+                categoryGroup.appendChild(header);
+                categoryGroup.appendChild(itemsContainer);
+                list.appendChild(categoryGroup);
+            });
+        }
+
+        // 渲染所有列表
+        function renderAll() {
+            renderList('breakfast');
+            renderList('lunch');
+            renderList('dinner');
+        }
+
+        // 切换餐厅选中状态
+        function toggleRestaurant(meal, index) {
+            restaurants[meal][index].selected = !restaurants[meal][index].selected;
+            saveData();
+        }
+
+        // 删除餐厅
+        function deleteRestaurant(meal, index) {
+            if (confirm('确定要删除这个餐厅吗？🥺')) {
+                restaurants[meal].splice(index, 1);
+                saveData();
+                renderList(meal);
+            }
+        }
+
+        // 摇骰子
+        function rollDice() {
+            const selected = restaurants[currentMeal].filter(r => r.selected);
+            
+            if (selected.length === 0) {
+                alert('请先勾选至少一个餐厅哦～ 💖');
+                return;
+            }
+            
+            const resultDiv = document.getElementById('result');
+            const resultName = document.getElementById('result-name');
+            const resultCategory = document.getElementById('result-category');
+            
+            const randomIndex = Math.floor(Math.random() * selected.length);
+            const winner = selected[randomIndex];
+            
+            resultDiv.classList.remove('show');
+            setTimeout(() => {
+                resultName.textContent = winner.name;
+                resultCategory.textContent = `【${winner.category}】`;
+                resultDiv.classList.add('show');
+            }, 100);
+        }
+
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initData();
+            initCategories();
+            renderAll();
+            
+            // 支持回车键添加
+            ['breakfast', 'lunch', 'dinner'].forEach(meal => {
+                const input = document.getElementById(`${meal}-input`);
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        addRestaurant(meal);
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
