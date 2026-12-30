@@ -257,12 +257,12 @@ header{min-height:44px;margin-bottom:17px}
 'use strict';
 // 沿用存储键，将双分类旧清单一次性升级为三分类，保留自定义内容和勾选状态。
 const STORAGE_KEY='7eatwhat:meals:v2';
-const DATA_VERSION=3;
+const DATA_VERSION=4;
 const treatAdditions=['螺蛳粉','烧鸟','烤肉'];
 const meals={
  healthy:{title:'健康外卖',names:['麦当劳','袁记云饺','喜家德','老乡鸡','烧腊饭','麻辣烫','手撕鸡饭（去鸡皮）','轻食']},
  treat:{title:'放纵餐',names:['肉蟹煲','牛蛙','八合里','寿司郎','海底捞',...treatAdditions]},
- zhuoyue:{title:'卓悦汇',names:['探鱼','oeat','烧鹅佬','白切','泰香米','肉蟹堡','茶餐厅','鸡煲','太二','喜家德','小羊生煎','八合里']}
+ zhuoyue:{title:'卓悦汇',names:['探鱼','oeat','烧鹅佬','白切','泰香米','肉蟹堡','茶餐厅','鸡煲','太二','喜家德','小杨生煎','八合里']}
 };
 const mealKeys=Object.keys(meals);
 const $=id=>document.getElementById(id);
@@ -273,10 +273,16 @@ function validList(list){return Array.isArray(list) && list.every(item=>item && 
 function valid(data){return data && data.version===DATA_VERSION && mealKeys.includes(data.active) && data.lists && mealKeys.every(key=>validList(data.lists[key]));}
 function upgradeData(data){
  if(valid(data))return data;
- if(!data || data.version!==2 || !['healthy','treat'].includes(data.active) || !data.lists || !['healthy','treat'].every(key=>validList(data.lists[key])))throw new Error('Invalid saved data');
- const lists={healthy:data.lists.healthy.map(item=>({...item})),treat:data.lists.treat.map(item=>({...item})),zhuoyue:defaultList('zhuoyue')};
- const existingNames=new Set(lists.treat.map(item=>item.name.trim().toLocaleLowerCase()));
- for(const name of treatAdditions)if(!existingNames.has(name.toLocaleLowerCase()))lists.treat.push({name,selected:true});
+ let lists;
+ if(data && data.version===2 && ['healthy','treat'].includes(data.active) && data.lists && ['healthy','treat'].every(key=>validList(data.lists[key]))){
+  lists={healthy:data.lists.healthy.map(item=>({...item})),treat:data.lists.treat.map(item=>({...item})),zhuoyue:defaultList('zhuoyue')};
+  const existingNames=new Set(lists.treat.map(item=>item.name.trim().toLocaleLowerCase()));
+  for(const name of treatAdditions)if(!existingNames.has(name.toLocaleLowerCase()))lists.treat.push({name,selected:true});
+ }else if(data && data.version===3 && mealKeys.includes(data.active) && data.lists && mealKeys.every(key=>validList(data.lists[key]))){
+  lists=Object.fromEntries(mealKeys.map(key=>[key,data.lists[key].map(item=>({...item}))]));
+  const hasCorrect=lists.zhuoyue.some(item=>item.name.trim()==='小杨生煎');
+  lists.zhuoyue=lists.zhuoyue.filter(item=>!(hasCorrect && item.name.trim()==='小羊生煎')).map(item=>item.name.trim()==='小羊生煎'?{...item,name:'小杨生煎'}:item);
+ }else throw new Error('Invalid saved data');
  return {version:DATA_VERSION,active:data.active,lists};
 }
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{$('notice').textContent='暂时无法保存，请检查浏览器存储设置。';}}
