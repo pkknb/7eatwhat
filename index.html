@@ -192,6 +192,11 @@ header{min-height:44px;margin-bottom:17px}
 @media(min-width:700px){.draw-card{min-height:200px}.sticker{max-width:165px}}
 @media(max-width:360px){header{min-height:38px}.draw-card{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);padding:21px 12px;gap:7px;min-height:176px}.sticker{width:100%;height:auto;max-width:122px}.draw-card h2{font-size:18px}.draw-card p{font-size:10px}.result-eyebrow{font-size:9px;letter-spacing:.3px}}
 :root{--dessert-mark:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2048%2048%22%3E%0A%20%3Cpath%20d%3D%22M7%2025C-1%2013%2013%205%2024%2015C35%205%2049%2013%2041%2025L26%2040Q24%2042%2022%2040Z%22%20fill%3D%22%23f1c1cd%22%20stroke%3D%22%23bb8b99%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%3Cpath%20d%3D%22M7%2023C4%2015%2014%2011%2024%2020C34%2011%2044%2015%2041%2023L26%2035Q24%2037%2022%2035Z%22%20fill%3D%22%23fff4e7%22%20stroke%3D%22%23c8a0a0%22%20stroke-width%3D%221.3%22%2F%3E%0A%20%3Cpath%20d%3D%22M7%2019C-1%207%2013%201%2024%2011C35%201%2049%207%2041%2019L26%2031Q24%2033%2022%2031Z%22%20fill%3D%22%23edabbe%22%20stroke%3D%22%23bb8b99%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%3Cpath%20d%3D%22M10%2014Q9%209%2014%2010%22%20fill%3D%22none%22%20stroke%3D%22%23ffe8ec%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E")}
+
+/* Three categories fit on a phone without truncating their labels. */
+.tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tab{flex-direction:column;gap:4px;min-width:0;min-height:66px;padding:8px 2px;font-size:13px;line-height:1.2;white-space:nowrap}
+.tab .icon{width:23px;height:23px}
 </style>
 </head>
 <body>
@@ -235,6 +240,7 @@ header{min-height:44px;margin-bottom:17px}
 <div class="tabs" role="tablist" aria-label="选择餐食分类">
 <button class="tab" id="tab-healthy" role="tab" aria-selected="true" aria-controls="meal-panel" data-meal="healthy"><svg class="icon" aria-hidden="true"><title>草莓挞</title><use href="#tart"/></svg><span>健康外卖</span></button>
 <button class="tab" id="tab-treat" role="tab" aria-selected="false" aria-controls="meal-panel" data-meal="treat" tabindex="-1"><svg class="icon" aria-hidden="true"><title>草莓千层</title><use href="#millecrepe"/></svg><span>放纵餐</span></button>
+<button class="tab" id="tab-zhuoyue" role="tab" aria-selected="false" aria-controls="meal-panel" data-meal="zhuoyue" tabindex="-1"><svg class="icon" aria-hidden="true"><title>心形马卡龙</title><use href="#macaron"/></svg><span>卓悦汇</span></button>
 </div>
 <section id="meal-panel" role="tabpanel" aria-labelledby="tab-healthy">
 <section class="draw-card" aria-label="抽选结果"><svg class="ribbon" aria-hidden="true"><use href="#bow"/></svg><svg class="sticker" viewBox="0 0 1206 1095" role="img" aria-label="Q版天野草莓"><use href="#ichigo-art"/></svg><div class="result-copy" aria-live="polite" aria-atomic="true"><div class="result-eyebrow">草莓的小食光</div><h2 id="result-name">草莓帮你选</h2><p id="result-hint">今天的菜单，交给草莓吧 ♡</p></div></section>
@@ -249,20 +255,41 @@ header{min-height:44px;margin-bottom:17px}
 <div class="toast" id="toast" hidden><span id="toast-text"></span><button id="undo" type="button">撤销</button></div>
 <script>
 'use strict';
-// 独立版本键：保留旧版 restaurants 数据，避免旧列表覆盖新分类。
+// 沿用存储键，将双分类旧清单一次性升级为三分类，保留自定义内容和勾选状态。
 const STORAGE_KEY='7eatwhat:meals:v2';
-const meals={healthy:{title:'🥗 健康外卖',names:['麦当劳','袁记云饺','喜家德','老乡鸡','烧腊饭','麻辣烫','手撕鸡饭（去鸡皮）','轻食']},treat:{title:'🍲 放纵餐',names:['肉蟹煲','牛蛙','八合里','寿司郎','海底捞']}};
+const DATA_VERSION=3;
+const treatAdditions=['螺蛳粉','烧鸟','烤肉'];
+const meals={
+ healthy:{title:'健康外卖',names:['麦当劳','袁记云饺','喜家德','老乡鸡','烧腊饭','麻辣烫','手撕鸡饭（去鸡皮）','轻食']},
+ treat:{title:'放纵餐',names:['肉蟹煲','牛蛙','八合里','寿司郎','海底捞',...treatAdditions]},
+ zhuoyue:{title:'卓悦汇',names:['探鱼','oeat','烧鹅佬','白切','泰香米','肉蟹堡','茶餐厅','鸡煲','太二','喜家德','小羊生煎','八合里']}
+};
+const mealKeys=Object.keys(meals);
 const $=id=>document.getElementById(id);
-const defaults=()=>({version:2,active:'healthy',lists:Object.fromEntries(Object.entries(meals).map(([key,meal])=>[key,meal.names.map(name=>({name,selected:true}))]))});
+const defaultList=key=>meals[key].names.map(name=>({name,selected:true}));
+const defaults=()=>({version:DATA_VERSION,active:'healthy',lists:Object.fromEntries(mealKeys.map(key=>[key,defaultList(key)]))});
 let state=defaults(),busy=false,deleted=null;
-function valid(data){return data && data.version===2 && Object.prototype.hasOwnProperty.call(meals,data.active) && data.lists && Object.keys(meals).every(key=>Array.isArray(data.lists[key]) && data.lists[key].every(item=>item && typeof item.name==='string' && item.name.trim().length>0 && item.name.length<=40 && typeof item.selected==='boolean'));}
-try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const parsed=JSON.parse(saved);if(!valid(parsed))throw new Error('Invalid saved data');state=parsed;}}catch{$('notice').textContent='记录读取失败，已显示默认清单。';}
+function validList(list){return Array.isArray(list) && list.every(item=>item && typeof item.name==='string' && item.name.trim().length>0 && item.name.length<=40 && typeof item.selected==='boolean');}
+function valid(data){return data && data.version===DATA_VERSION && mealKeys.includes(data.active) && data.lists && mealKeys.every(key=>validList(data.lists[key]));}
+function upgradeData(data){
+ if(valid(data))return data;
+ if(!data || data.version!==2 || !['healthy','treat'].includes(data.active) || !data.lists || !['healthy','treat'].every(key=>validList(data.lists[key])))throw new Error('Invalid saved data');
+ const lists={healthy:data.lists.healthy.map(item=>({...item})),treat:data.lists.treat.map(item=>({...item})),zhuoyue:defaultList('zhuoyue')};
+ const existingNames=new Set(lists.treat.map(item=>item.name.trim().toLocaleLowerCase()));
+ for(const name of treatAdditions)if(!existingNames.has(name.toLocaleLowerCase()))lists.treat.push({name,selected:true});
+ return {version:DATA_VERSION,active:data.active,lists};
+}
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch{$('notice').textContent='暂时无法保存，请检查浏览器存储设置。';}}
+try{
+ const saved=localStorage.getItem(STORAGE_KEY);
+ if(saved){const parsed=JSON.parse(saved);state=upgradeData(parsed);if(parsed.version!==DATA_VERSION)save();}
+ else save();
+}catch{$('notice').textContent='记录读取失败，已显示默认清单。';}
 function resetResult(){$('result-name').textContent='草莓帮你选';$('result-hint').textContent='今天的菜单，交给草莓吧 ♡';}
 function updateCount(){const list=state.lists[state.active],count=list.filter(item=>item.selected).length;$('count').textContent=`${count} / ${list.length}`;$('dock-count').textContent=count?`已选 ${count} 个`:'还没选哦';$('roll').disabled=busy||count===0;$('select-all').disabled=busy||count===list.length;$('select-none').disabled=busy||count===0;}
 function render(){
  document.querySelectorAll('.tab').forEach(tab=>{const active=tab.dataset.meal===state.active;tab.setAttribute('aria-selected',String(active));tab.tabIndex=active?0:-1;});
- $('meal-panel').setAttribute('aria-labelledby',`tab-${state.active}`);$('restaurant-input').placeholder=`添加到${state.active==='healthy'?'健康外卖':'放纵餐'}…`;$('restaurants').replaceChildren();
+ $('meal-panel').setAttribute('aria-labelledby',`tab-${state.active}`);$('restaurant-input').placeholder=`添加到${meals[state.active].title}…`;$('restaurants').replaceChildren();
  state.lists[state.active].forEach((item,index)=>{
   const row=document.createElement('li');row.className=`restaurant${item.selected?' selected':''}`;
   const label=document.createElement('label'),check=document.createElement('input'),name=document.createElement('span'),remove=document.createElement('button');check.type='checkbox';check.checked=item.selected;name.textContent=item.name;
@@ -274,7 +301,7 @@ function render(){
  if(!state.lists[state.active].length){const empty=document.createElement('li');empty.className='empty';empty.textContent='还没有想吃的，添一个吧 🍡';$('restaurants').append(empty);}updateCount();
 }
 function switchMeal(key){if(busy)return;state.active=key;$('restaurant-input').value='';$('notice').textContent='';resetResult();render();save();}
-document.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>switchMeal(tab.dataset.meal));tab.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const key=event.key==='Home'?'healthy':event.key==='End'?'treat':state.active==='healthy'?'treat':'healthy';switchMeal(key);$(`tab-${key}`).focus();}});});
+document.querySelectorAll('.tab').forEach(tab=>{tab.addEventListener('click',()=>switchMeal(tab.dataset.meal));tab.addEventListener('keydown',event=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(event.key)){event.preventDefault();const index=mealKeys.indexOf(state.active),step=event.key==='ArrowLeft'?-1:1;const key=event.key==='Home'?mealKeys[0]:event.key==='End'?mealKeys[mealKeys.length-1]:mealKeys[(index+step+mealKeys.length)%mealKeys.length];switchMeal(key);$(`tab-${key}`).focus();}});});
 $('add-form').addEventListener('submit',event=>{event.preventDefault();if(busy)return;const input=$('restaurant-input'),name=input.value.trim(),list=state.lists[state.active];if(!name){$('notice').textContent='先输入一个餐厅名称吧。';input.focus();return;}if(list.some(item=>item.name.toLocaleLowerCase()===name.toLocaleLowerCase())){$('notice').textContent='这个选项已经在清单里啦。';input.focus();return;}list.push({name,selected:true});save();render();resetResult();input.value='';$('notice').textContent=`已添加「${name}」`;input.focus();});
 for(const [id,selected] of [['select-all',true],['select-none',false]])$(id).addEventListener('click',()=>{if(busy)return;state.lists[state.active].forEach(item=>item.selected=selected);save();resetResult();render();});
 $('undo').addEventListener('click',()=>{if(!deleted||busy)return;const{meal,index,item}=deleted;if(!state.lists[meal].some(entry=>entry.name.toLocaleLowerCase()===item.name.toLocaleLowerCase()))state.lists[meal].splice(index,0,item);deleted=null;$('toast').hidden=true;save();resetResult();render();$('notice').textContent='已撤销删除。';$('restaurant-input').focus();});
